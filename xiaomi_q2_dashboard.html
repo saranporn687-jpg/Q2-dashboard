@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xiaomi Thailand — Q2 2026 Finance Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --mi-orange: #FF6900;
+    --mi-orange-dim: rgba(255,105,0,0.12);
+    --bg: #0e0e10;
+    --bg2: #16161a;
+    --bg3: #1e1e24;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f0f2;
+    --text-2: #8e8e99;
+    --text-3: #555560;
+    --green: #2ecc9a;
+    --green-dim: rgba(46,204,154,0.12);
+    --blue: #4f8ef7;
+    --blue-dim: rgba(79,142,247,0.12);
+    --amber: #f0a500;
+    --amber-dim: rgba(240,165,0,0.12);
+    --red: #e05a5a;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(14,14,16,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mi-icon {
+    width: 32px; height: 32px;
+    background: var(--mi-orange);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 13px; color: #fff; letter-spacing: -0.5px;
+  }
+  .logo-text { font-size: 14px; font-weight: 500; color: var(--text); }
+  .logo-sub { font-size: 11px; color: var(--text-2); margin-top: 1px; }
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--mi-orange);
+    background: var(--mi-orange-dim);
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid rgba(255,105,0,0.2);
+  }
+
+  /* Layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 32px 0; }
+
+  /* Hero strip */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr 1px 1fr;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    background: var(--bg2);
+  }
+  .hero-divider { background: var(--border); }
+  .hero-stat {
+    padding: 24px 28px;
+    position: relative;
+  }
+  .hero-stat.highlight::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--mi-orange);
+  }
+  .hero-label {
+    font-size: 11px; font-weight: 500; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+  }
+  .hero-value {
+    font-size: 28px; font-weight: 600; color: var(--text);
+    font-family: 'DM Mono', monospace; letter-spacing: -1px;
+  }
+  .hero-value span { font-size: 14px; color: var(--text-2); font-weight: 400; margin-left: 4px; letter-spacing: 0; }
+  .hero-sub { font-size: 11px; color: var(--text-3); margin-top: 6px; }
+  .hero-stat.green .hero-value { color: var(--green); }
+  .hero-stat.orange .hero-value { color: var(--mi-orange); }
+
+  /* Section title */
+  .section-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px; margin-top: 32px;
+  }
+  .section-head h2 { font-size: 13px; font-weight: 500; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.08em; }
+  .section-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Two-col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) {
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr 1fr; }
+    .hero-divider { display: none; }
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 500; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 18px;
+  }
+
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .data-table thead th {
+    padding: 6px 10px; text-align: right;
+    font-size: 10px; font-weight: 500; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table thead th:first-child,
+  .data-table thead th:nth-child(2) { text-align: left; }
+  .data-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background .15s; }
+  .data-table tbody tr:hover { background: var(--bg3); }
+  .data-table tbody tr:last-child { border-bottom: none; }
+  .data-table td { padding: 9px 10px; text-align: right; }
+  .data-table td:first-child { text-align: left; color: var(--text-3); font-family: 'DM Mono', monospace; font-size: 11px; }
+  .data-table td:nth-child(2) { text-align: left; color: var(--text); }
+  .data-table tfoot td {
+    padding: 10px 10px; text-align: right;
+    border-top: 1px solid var(--border);
+    font-weight: 600; color: var(--text);
+    font-size: 12.5px;
+  }
+  .data-table tfoot td:first-child,
+  .data-table tfoot td:nth-child(2) { text-align: left; }
+
+  /* Pct pill */
+  .pct { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 12px; }
+  .pct.hi  { color: var(--mi-orange); }
+  .pct.mid { color: var(--green); }
+  .pct.lo  { color: var(--blue); }
+  .pct.dim { color: var(--text-3); }
+
+  /* Bar inline */
+  .bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .bar-bg { flex: 1; height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+
+  /* Chart wrapper */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* Monthly mini cards */
+  .month-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+  .month-card {
+    background: var(--bg3); border-radius: 8px; padding: 12px 10px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .month-name { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .month-val { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; color: var(--text); }
+  .month-sub { font-size: 10px; color: var(--text-2); margin-top: 4px; }
+  .month-card.best { border-color: rgba(255,105,0,0.3); }
+  .month-card.best .month-val { color: var(--mi-orange); }
+
+  /* Footer note */
+  .footnote {
+    margin-top: 28px;
+    padding: 12px 16px;
+    background: var(--bg2); border-radius: 8px;
+    border-left: 3px solid var(--border);
+    font-size: 11px; color: var(--text-3); line-height: 1.7;
+  }
+  .footnote strong { color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="mi-icon">mi</div>
+    <div>
+      <div class="logo-text">Xiaomi Thailand</div>
+      <div class="logo-sub">Finance Lock Solution — Performance Report</div>
+    </div>
+  </div>
+  <div class="badge">Q2 2026 · Jan–May · SGC</div>
+</header>
+
+<main>
+
+  <!-- Hero KPIs -->
+  <div class="hero">
+    <div class="hero-stat highlight orange">
+      <div class="hero-label">SGC Finance Sales</div>
+      <div class="hero-value">33,858</div>
+      <div class="hero-sub">Jan–May 2026 · all active models</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <div class="hero-label">Total Activations</div>
+      <div class="hero-value">327,002</div>
+      <div class="hero-sub">13 finance-eligible models</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <div class="hero-label">Non-Finance</div>
+      <div class="hero-value">293,144</div>
+      <div class="hero-sub">89.6% of total volume</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat green">
+      <div class="hero-label">Finance Penetration</div>
+      <div class="hero-value">10.4%<span>SGC only</span></div>
+      <div class="hero-sub">Excl. Ufund partner</div>
+    </div>
+  </div>
+
+  <!-- Monthly breakdown -->
+  <div class="section-head"><h2>Monthly SGC sales</h2></div>
+  <div class="month-grid">
+    <div class="month-card">
+      <div class="month-name">January</div>
+      <div class="month-val">7,049</div>
+      <div class="month-sub">4.0% penetration</div>
+    </div>
+    <div class="month-card">
+      <div class="month-name">February</div>
+      <div class="month-val">5,864</div>
+      <div class="month-sub">3.7% penetration</div>
+    </div>
+    <div class="month-card">
+      <div class="month-name">March</div>
+      <div class="month-val">6,682</div>
+      <div class="month-sub">3.5% penetration</div>
+    </div>
+    <div class="month-card best">
+      <div class="month-name">April ★</div>
+      <div class="month-val">7,735</div>
+      <div class="month-sub">4.6% penetration</div>
+    </div>
+    <div class="month-card">
+      <div class="month-name">May</div>
+      <div class="month-val">6,671</div>
+      <div class="month-sub">3.9% penetration</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="section-head"><h2>Finance penetration by model</h2></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Penetration rate % (SGC / total activations)</div>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="penetrationChart" role="img" aria-label="Horizontal bar chart of finance penetration by model"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">SGC sales volume by model</div>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="volumeChart" role="img" aria-label="Horizontal bar chart of SGC sales volume by model"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly trend chart -->
+  <div class="section-head"><h2>Monthly trend</h2></div>
+  <div class="card">
+    <div class="card-title">SGC sales vs total activations — Jan to May</div>
+    <div class="chart-wrap" style="height:220px;">
+      <canvas id="trendChart" role="img" aria-label="Line and bar chart of monthly SGC vs total activations"></canvas>
+    </div>
+  </div>
+
+  <!-- Full model table -->
+  <div class="section-head"><h2>Model breakdown</h2></div>
+  <div class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Model</th>
+          <th>SGC sales</th>
+          <th>Total act.</th>
+          <th>Non-finance</th>
+          <th style="min-width:160px;">Finance %</th>
+        </tr>
+      </thead>
+      <tbody id="modelTbody"></tbody>
+      <tfoot>
+        <tr>
+          <td></td>
+          <td>Total — 13 models</td>
+          <td>33,858</td>
+          <td>327,002</td>
+          <td>293,144</td>
+          <td><span class="pct hi">10.4%</span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- New partners roadmap -->
+  <div class="section-head"><h2>New finance partners — pipeline</h2></div>
+  <div class="three-col">
+    <div class="card">
+      <div class="card-title">Rocket Boost</div>
+      <div style="font-size:13px;color:var(--text);margin-bottom:8px;">Testing in progress</div>
+      <div style="font-size:12px;color:var(--text-2);">Redmi 17 &amp; Redmi 17 5G (sub-USD 200)</div>
+      <div style="margin-top:12px;display:inline-block;font-size:10px;padding:3px 10px;background:var(--amber-dim);color:var(--amber);border-radius:20px;border:1px solid rgba(240,165,0,0.2);">Aug launch target</div>
+    </div>
+    <div class="card">
+      <div class="card-title">SLeasing</div>
+      <div style="font-size:13px;color:var(--text);margin-bottom:8px;">Confirmed to test</div>
+      <div style="font-size:12px;color:var(--text-2);">Xiaomi 17T Series</div>
+      <div style="margin-top:12px;display:inline-block;font-size:10px;padding:3px 10px;background:var(--green-dim);color:var(--green);border-radius:20px;border:1px solid rgba(46,204,154,0.2);">Jun launch — active</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ulite</div>
+      <div style="font-size:13px;color:var(--text);margin-bottom:8px;">Targeting test</div>
+      <div style="font-size:12px;color:var(--text-2);">Redmi Note 17 Series</div>
+      <div style="margin-top:12px;display:inline-block;font-size:10px;padding:3px 10px;background:var(--blue-dim);color:var(--blue);border-radius:20px;border:1px solid rgba(79,142,247,0.2);">Sep launch target</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <strong>Data sources:</strong> SGC finance sales from SG_data_as_of_31_May_2026 (Jan–May, monthly filter). Total activations from Sales_Act.xlsx (all months in file). Redmi Pad 2 4G (O84X) total = 16,331 provided manually — not in Sales_Act. Legacy models (Note 13 series, Xiaomi 14T, Leica — 142 units) excluded from totals. Finance % = SGC only; Ufund partner not included and would increase overall penetration further.
+  </div>
+
+</main>
+
+<script>
+const models = [
+  {code:'P16',     name:'Redmi Note 15 Pro 5G',   sgc:8225,  tot:51334},
+  {code:'P16U',    name:'Redmi Note 15 Pro+ 5G',  sgc:5928,  tot:35449},
+  {code:'P17',     name:'Redmi Note 15 5G',       sgc:5976,  tot:48488},
+  {code:'O12U',    name:'Xiaomi 15T Pro',         sgc:3936,  tot:23813},
+  {code:'O12A',    name:'Xiaomi 15T',             sgc:2396,  tot:12117},
+  {code:'O17',     name:'Redmi Note 14 5G',       sgc:2206,  tot:8803},
+  {code:'P1',      name:'Xiaomi 17 Ultra',        sgc:1554,  tot:6532},
+  {code:'P7',      name:'Redmi Note 15 4G',       sgc:821,   tot:68471},
+  {code:'O19',     name:'Redmi 15 5G',            sgc:771,   tot:50083},
+  {code:'O84X',    name:'Redmi Pad 2 4G',         sgc:762,   tot:16331,  manual:true},
+  {code:'O16U',    name:'Redmi Note 14 Pro+ 5G',  sgc:637,   tot:1540},
+  {code:'P3',      name:'Xiaomi 17',              sgc:384,   tot:2910},
+  {code:'O16',     name:'Redmi Note 14 Pro 5G',   sgc:262,   tot:1131},
+];
+
+// Populate table
+const tbody = document.getElementById('modelTbody');
+models.forEach(r => {
+  const pct = r.sgc/r.tot*100;
+  const cls = pct>=30?'hi':pct>=15?'mid':pct>=5?'lo':'dim';
+  const barW = Math.min(pct/45*100,100).toFixed(0);
+  const barCol = pct>=30?'#FF6900':pct>=15?'#2ecc9a':pct>=5?'#4f8ef7':'#555560';
+  const manualTag = r.manual ? ' <span style="font-size:9px;color:#555560;margin-left:4px;">*manual</span>' : '';
+  tbody.innerHTML += `<tr>
+    <td>${r.code}</td>
+    <td>${r.name}${manualTag}</td>
+    <td>${r.sgc.toLocaleString()}</td>
+    <td>${r.tot.toLocaleString()}</td>
+    <td>${(r.tot-r.sgc).toLocaleString()}</td>
+    <td>
+      <div class="bar-wrap">
+        <div class="bar-bg"><div class="bar-fill" style="width:${barW}%;background:${barCol};"></div></div>
+        <span class="pct ${cls}">${pct.toFixed(1)}%</span>
+      </div>
+    </td>
+  </tr>`;
+});
+
+// Penetration chart (sorted)
+const sortedPct = [...models].sort((a,b)=>(b.sgc/b.tot)-(a.sgc/a.tot));
+new Chart(document.getElementById('penetrationChart'),{
+  type:'bar',
+  data:{
+    labels:sortedPct.map(r=>r.name),
+    datasets:[{
+      data:sortedPct.map(r=>+(r.sgc/r.tot*100).toFixed(1)),
+      backgroundColor:sortedPct.map(r=>{
+        const p=r.sgc/r.tot*100;
+        return p>=30?'#FF6900':p>=15?'#2ecc9a':p>=5?'#4f8ef7':'#444450';
+      }),
+      borderRadius:3, borderSkipped:false
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.parsed.x.toFixed(1)+'%'}}},
+    scales:{
+      x:{ticks:{color:'#555560',callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false}},
+      y:{ticks:{color:'#8e8e99',font:{size:11}},grid:{display:false},border:{display:false}}
+    }
+  }
+});
+
+// Volume chart (sorted by SGC)
+const sortedVol = [...models].sort((a,b)=>b.sgc-a.sgc);
+new Chart(document.getElementById('volumeChart'),{
+  type:'bar',
+  data:{
+    labels:sortedVol.map(r=>r.name),
+    datasets:[{
+      label:'SGC',
+      data:sortedVol.map(r=>r.sgc),
+      backgroundColor:'#FF6900',
+      borderRadius:3, borderSkipped:false
+    },{
+      label:'Non-finance',
+      data:sortedVol.map(r=>r.tot-r.sgc),
+      backgroundColor:'#2a2a32',
+      borderRadius:3, borderSkipped:false
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index'}},
+    scales:{
+      x:{stacked:true,ticks:{color:'#555560',callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false}},
+      y:{stacked:true,ticks:{color:'#8e8e99',font:{size:11}},grid:{display:false},border:{display:false}}
+    }
+  }
+});
+
+// Trend chart
+const months = ['Jan','Feb','Mar','Apr','May'];
+const sgcM = [7049,5864,6682,7735,6671];
+const totalM = [175312,157605,192326,169920,173026];
+new Chart(document.getElementById('trendChart'),{
+  type:'bar',
+  data:{
+    labels:months,
+    datasets:[{
+      type:'bar',
+      label:'Total activations',
+      data:totalM,
+      backgroundColor:'rgba(255,255,255,0.05)',
+      borderRadius:4,
+      yAxisID:'y2'
+    },{
+      type:'line',
+      label:'SGC sales',
+      data:sgcM,
+      borderColor:'#FF6900',
+      backgroundColor:'rgba(255,105,0,0.08)',
+      fill:true,
+      tension:0.4,
+      pointBackgroundColor:'#FF6900',
+      pointRadius:5,
+      borderWidth:2,
+      yAxisID:'y1'
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y1:{type:'linear',position:'left',ticks:{color:'#FF6900',callback:v=>v.toLocaleString()},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false}},
+      y2:{type:'linear',position:'right',ticks:{color:'#555560',callback:v=>(v/1000).toFixed(0)+'K'},grid:{display:false},border:{display:false}},
+      x:{ticks:{color:'#8e8e99'},grid:{display:false},border:{display:false}}
+    }
+  }
+});
+</script>
+</body>
+</html>
